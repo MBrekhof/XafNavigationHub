@@ -14,7 +14,7 @@ A **Navigation Hub / Launchpad** for DevExpress XAF that replaces sidebar naviga
 - **Dark theme support** — adapts to active skin/palette on both platforms
 - **Non-closable hub tab** — hub tab stays open in TabbedMDI on both platforms
 - **Model-driven configuration** — hub layout defined in XAF Application Model (no code changes needed to add/remove buttons)
-- **RoleChooser integration** (`rolechooser` branch) — optional [XafRoleChooser](https://github.com/MBrekhof/XafRoleChooser) module lets users switch active roles at runtime, dynamically showing/hiding hub cards
+- **RoleChooser integration** — the [XafRoleChooser](https://github.com/MBrekhof/XafRoleChooser) module lets users switch active roles at runtime, dynamically showing/hiding hub cards
 
 ## Prerequisites
 
@@ -24,7 +24,12 @@ A **Navigation Hub / Launchpad** for DevExpress XAF that replaces sidebar naviga
 
 ## Getting Started
 
-1. Clone the repository
+1. Clone this repository and [XafRoleChooser](https://github.com/MBrekhof/XafRoleChooser) next to each other (the solution references that project directly):
+   ```bash
+   git clone https://github.com/MBrekhof/XafNavigationHub.git
+   git clone https://github.com/MBrekhof/XafRoleChooser.git
+   cd XafNavigationHub
+   ```
 2. Ensure your DevExpress NuGet feed is configured
 3. Build the solution:
    ```bash

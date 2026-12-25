@@ -2,7 +2,7 @@
 
 ## Current State
 
-**Branch: `rolechooser`** - Phase 1 + RoleChooser integration, on **.NET 10 / DevExpress 26.2.3 / EF Core 10.0.16**
+**Branch: `main`** (`rolechooser` was merged into it on 2026-12-25) - Phase 1 + RoleChooser integration, on **.NET 10 / DevExpress 26.2.3 / EF Core 10.0.16**
 (DX-262, 2026-12-25). Both frontends build and were checked at runtime against the existing `XafNavigationHub` LocalDB.
 The sibling repo `XafRoleChooser` is on the same versions (`31a1f1d`) and has to stay on the same XAF major/minor.
 
@@ -28,7 +28,7 @@ Open work lives on the ContextBoard (project 11); `TODO.md` / `docs/DONE.md` are
 
 - **RC-007 / RC-001 checked by hand on 2026-12-25:** ticking HR and Sales in the WinForms chooser works. (Scripted mouse and
   keyboard input reaches the chooser but does not toggle its checkboxes.)
-- **BUILD-001** - decouple RoleChooser (NuGet / submodule / vendor) before merging to `main`.
+- **BUILD-001** - decouple RoleChooser (NuGet / submodule / vendor), so the Hub builds without the sibling checkout.
 - **NAV-001** - Phase 2 runtime admin UI for hub config.
 - **HUB-002** - the hub's scroll bar stays light on dark WinForms skins (cosmetic).
 
@@ -48,5 +48,5 @@ Open work lives on the ContextBoard (project 11); `TODO.md` / `docs/DONE.md` are
 - WinForms user layout is persisted **in the DB** (`ModelDifferenceDbStore(..., "Win")` in `WinModule.cs`), not a file.
   If a layout with two "Main" tabs recurs, clear the `Win` row in `ModelDifferences` / `ModelDifferenceAspects` for
   that user.
-- Decision stands: **not merged to main** - the cross-repo project reference to `..\..\..\XafRoleChooser` breaks
-  standalone builds (BUILD-001).
+- The solution references `..\..\..\XafRoleChooser`, so it only builds with that repo cloned next to this one (in the
+  README; BUILD-001 removes the need).
