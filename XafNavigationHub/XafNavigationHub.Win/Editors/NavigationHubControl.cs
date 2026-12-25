@@ -1,8 +1,7 @@
 using System.Diagnostics;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
-using System.IO;
-using DevExpress.ExpressApp.Utils;
+using DevExpress.ExpressApp.Win.Utils;
 using DevExpress.LookAndFeel;
 using DevExpress.Skins;
 using DevExpress.Utils.Drawing;
@@ -84,7 +83,6 @@ public class NavigationHubControl : DevExpress.XtraEditors.XtraUserControl
     private readonly Dictionary<HubButtonData, Rectangle> _unpinRects = new();
     private (HubButtonData Button, bool IsPinned)? _hoveredCard;
     private bool _isHoveringUnpin;
-    private readonly Dictionary<string, Image> _imageCache = new();
 
     private void ScrollPanel_Paint(object sender, PaintEventArgs e)
     {
@@ -256,78 +254,12 @@ public class NavigationHubControl : DevExpress.XtraEditors.XtraUserControl
     private Image GetButtonImage(HubButtonData button)
     {
         if (string.IsNullOrEmpty(button.ImageName)) return null;
-        if (_imageCache.TryGetValue(button.ImageName, out var cached)) return cached;
 
-        Image img = null;
-        try
-        {
-            // Try ImageLoader for DevExpress-registered images
-            var imageInfo = ImageLoader.Instance.GetLargeImageInfo(button.ImageName);
-            if (imageInfo.IsEmpty)
-                imageInfo = ImageLoader.Instance.GetImageInfo(button.ImageName);
-
-            if (!imageInfo.IsEmpty)
-            {
-                if (imageInfo.IsSvgImage && imageInfo.ImageBytes is { Length: > 0 } svgBytes)
-                {
-                    using var ms = new MemoryStream(svgBytes);
-                    var svgImage = SvgImage.FromStream(ms);
-                    var palette = SvgPaletteHelper.GetSvgPalette(UserLookAndFeel.Default, ObjectState.Normal);
-                    img = svgImage.Render(new Size(IconSize * 2, IconSize * 2), palette);
-                }
-                else if (imageInfo.ImageBytes is { Length: > 0 } pngBytes)
-                {
-                    using var ms = new MemoryStream(pngBytes);
-                    img = new Bitmap(Image.FromStream(ms), new Size(IconSize, IconSize));
-                }
-                else if (!imageInfo.IsUrlEmpty && !string.IsNullOrEmpty(button.ImageUrl))
-                {
-                    img = DecodeDataUri(button.ImageUrl);
-                }
-            }
-
-            if (img == null && !string.IsNullOrEmpty(button.ImageUrl))
-            {
-                img = DecodeDataUri(button.ImageUrl);
-            }
-        }
-        catch
-        {
-            // Silently ignore image loading errors
-        }
-
-        if (img != null)
-            _imageCache[button.ImageName] = img;
-        return img;
-    }
-
-    private Image DecodeDataUri(string dataUri)
-    {
-        if (string.IsNullOrEmpty(dataUri) || !dataUri.StartsWith("data:")) return null;
-        try
-        {
-            var commaIndex = dataUri.IndexOf(',');
-            if (commaIndex < 0) return null;
-            var base64 = dataUri[(commaIndex + 1)..];
-            var bytes = Convert.FromBase64String(base64);
-
-            if (dataUri.Contains("svg+xml"))
-            {
-                using var ms = new MemoryStream(bytes);
-                var svgImage = SvgImage.FromStream(ms);
-                var palette = SvgPaletteHelper.GetSvgPalette(UserLookAndFeel.Default, ObjectState.Normal);
-                return svgImage.Render(new Size(IconSize * 2, IconSize * 2), palette);
-            }
-            else
-            {
-                using var ms = new MemoryStream(bytes);
-                return new Bitmap(Image.FromStream(ms), new Size(IconSize, IconSize));
-            }
-        }
-        catch
-        {
-            return null;
-        }
+        // Since 26.2 ImageLoader returns no image data on WinForms; WinImageLoader picks the icon set of the skin.
+        // DevExpress caches the icon and the rendered image and shares them between controls: never dispose the result.
+        var svgImage = WinImageLoader.Instance.GetIcon(button.ImageName, LookAndFeel)?.SvgImage;
+        var palette = SvgPaletteHelper.GetSvgPalette(LookAndFeel, ObjectState.Normal);
+        return svgImage?.Render(new Size(IconSize * 2, IconSize * 2), palette);
     }
 
     #endregion
@@ -449,10 +381,11 @@ public class NavigationHubControl : DevExpress.XtraEditors.XtraUserControl
             var svgPalette = commonSkin.SvgPalettes[Skin.DefaultSkinPaletteName] as SvgPalette;
             if (svgPalette != null)
             {
-                bgColor = GetPaletteColor(svgPalette, "Paint", SystemColors.Control);
-                cardBgColor = GetPaletteColor(svgPalette, "Paint High", Color.White);
-                textColor = GetPaletteColor(svgPalette, "Brush", Color.FromArgb(50, 50, 50));
-                borderColor = GetPaletteColor(svgPalette, "Paint Shadow", Color.FromArgb(224, 224, 224));
+                // The second name is the one the WXI skin uses for the same colour.
+                bgColor = GetPaletteColor(svgPalette, "Paint", "Background 0", SystemColors.Control);
+                cardBgColor = GetPaletteColor(svgPalette, "Paint High", "Edit Background 0", Color.White);
+                textColor = GetPaletteColor(svgPalette, "Brush", "Foreground 100", Color.FromArgb(50, 50, 50));
+                borderColor = GetPaletteColor(svgPalette, "Paint Shadow", "Background 100", Color.FromArgb(224, 224, 224));
                 return;
             }
         }
@@ -465,9 +398,9 @@ public class NavigationHubControl : DevExpress.XtraEditors.XtraUserControl
         borderColor = Color.FromArgb(224, 224, 224);
     }
 
-    private static Color GetPaletteColor(SvgPalette palette, string colorName, Color fallback)
+    private static Color GetPaletteColor(SvgPalette palette, string colorName, string wxiName, Color fallback)
     {
-        var entry = palette[colorName];
+        var entry = palette[colorName] ?? palette[wxiName];
         return entry != null ? entry.Value : fallback;
     }
 
@@ -527,9 +460,6 @@ public class NavigationHubControl : DevExpress.XtraEditors.XtraUserControl
     {
         if (disposing)
         {
-            foreach (var img in _imageCache.Values)
-                img?.Dispose();
-            _imageCache.Clear();
             _pinMenu?.Dispose();
             _unpinMenu?.Dispose();
         }

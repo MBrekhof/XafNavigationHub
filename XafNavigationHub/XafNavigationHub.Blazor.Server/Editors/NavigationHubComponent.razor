@@ -58,11 +58,10 @@
                     {
                         <div class="hub-card-external-indicator" title="Opens in new tab">&#8599;</div>
                     }
-                    @if (!string.IsNullOrEmpty(button.ImageUrl))
+                    @if (!string.IsNullOrEmpty(button.ImageName))
                     {
                         <div class="hub-card-icon">
-                            <img src="@button.ImageUrl"
-                                 style="width: 32px; height: 32px;" />
+                            <XafImage ImageName="@button.ImageName" Size="32" />
                         </div>
                     }
                     <div class="hub-card-label">@button.Caption</div>
@@ -116,11 +115,10 @@
                         {
                             <div class="hub-card-external-indicator" title="Opens in new tab">&#8599;</div>
                         }
-                        @if (!string.IsNullOrEmpty(btn.ImageUrl))
+                        @if (!string.IsNullOrEmpty(btn.ImageName))
                         {
                             <div class="hub-card-icon">
-                                <img src="@btn.ImageUrl"
-                                     style="width: 32px; height: 32px;" />
+                                <XafImage ImageName="@btn.ImageName" Size="32" />
                             </div>
                         }
                         <div class="hub-card-label">@btn.Caption</div>
@@ -137,12 +135,12 @@
 
 <style>
     .hub-section-header {
-        color: var(--dxds-color-content-neutral-secondary-rest, var(--bs-secondary-color, #666));
+        color: var(--dxds-color-content-subtle, var(--bs-secondary-color, #666));
         margin-bottom: 16px;
         font-weight: 600;
     }
     .hub-empty-hint {
-        color: var(--dxds-color-content-neutral-secondary-rest, var(--bs-secondary-color, #aaa));
+        color: var(--dxds-color-content-subtle, var(--bs-secondary-color, #aaa));
         font-size: 13px;
         padding: 8px 0;
     }
@@ -160,10 +158,10 @@
         transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
         user-select: none;
         position: relative;
-        background: var(--dxds-color-surface-neutral-default-rest, var(--bs-card-bg, var(--bs-body-bg, white)));
-        border: 1px solid var(--dxds-color-border-neutral-default-rest, var(--bs-border-color, #e0e0e0));
+        background: var(--dxds-color-bg, var(--bs-card-bg, var(--bs-body-bg, white)));
+        border: 1px solid var(--dxds-color-border, var(--bs-border-color, #e0e0e0));
         box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-        color: var(--dxds-color-content-neutral-default-rest, var(--bs-body-color, inherit));
+        color: var(--dxds-color-content, var(--bs-body-color, inherit));
     }
     .hub-card:hover {
         transform: translateY(-2px);

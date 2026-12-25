@@ -19,7 +19,7 @@ A **Navigation Hub / Launchpad** for DevExpress XAF that replaces sidebar naviga
 ## Prerequisites
 
 - .NET 10 SDK
-- DevExpress v26.1.4 NuGet feed configured (local feed from the 26.1 install works)
+- DevExpress v26.2.3 NuGet feed configured (local feed from the 26.2 install works)
 - SQL Server LocalDB (included with Visual Studio)
 
 ## Getting Started

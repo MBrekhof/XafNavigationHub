@@ -1,6 +1,6 @@
 # How to Implement the Navigation Hub in Your XAF App
 
-Step-by-step guide for adding the NavigationHub to an existing DevExpress XAF application. This guide assumes you have a working XAF app with EF Core and the Security module.
+Step-by-step guide for adding the NavigationHub to an existing DevExpress XAF application. This guide assumes you have a working XAF app on DevExpress 26.2 or later with EF Core and the Security module.
 
 ## Overview
 
@@ -107,7 +107,7 @@ public DbSet<UserHubPreference> UserHubPreferences { get; set; }
 Copy `Controllers/NavigationHubController.cs` into your shared module. This is the core controller that:
 
 - Reads hub categories/buttons from the Application Model
-- Resolves icon images to URLs (base64 data URIs for SVG/PNG)
+- Passes each button's `ImageName` to the UI, which draws the icon
 - Filters buttons by the current user's navigation permissions
 - Handles navigation when a button is clicked
 - Manages pinned favorites (read/write `UserHubPreference`)
@@ -266,7 +266,7 @@ You can also use the Visual Studio Model Editor: navigate to the **NavigationHub
 |---|---|---|
 | `Id` | Yes | Unique identifier |
 | `Caption` | Yes | Display label on the card |
-| `ImageName` | No | XAF image name (e.g., `BO_Employee`, `Action_Export`). Resolved via `ImageLoader` |
+| `ImageName` | No | XAF image name (e.g., `BO_Employee`, `Action_Export`). Drawn with `XafImage` (Blazor) and `WinImageLoader` (WinForms), so it follows the theme's icon set. Your own images must be SVG; Blazor draws them in one color |
 | `NavigationItemId` | Yes* | The XAF navigation item to open. See "Finding NavigationItemId" below |
 | `Color` | No | Hex accent color for the card's left border (e.g., `#4CAF50`). Defaults to `#1976D2` |
 | `SortOrder` | No | Order within the category (lower = first) |
@@ -297,8 +297,8 @@ External URL buttons (`ExternalUrl` set) bypass permission checks and are always
 
 Both platforms automatically adapt to the active theme:
 
-- **Blazor**: CSS uses `var(--dxds-color-*)` (DX Design System) with `var(--bs-*)` (Bootstrap) fallbacks
-- **WinForms**: Reads skin colors from `CommonSkins.GetSkin().SvgPalettes[Skin.DefaultSkinPaletteName]` using named palette colors ("Paint", "Paint High", "Brush", "Paint Shadow")
+- **Blazor**: CSS uses `var(--dxds-color-bg)`, `-border`, `-content` and `-content-subtle` (DX Design System, 26.2 names) with `var(--bs-*)` (Bootstrap) fallbacks for the classic themes
+- **WinForms**: Reads skin colors from `CommonSkins.GetSkin().SvgPalettes[Skin.DefaultSkinPaletteName]` using named palette colors ("Paint", "Paint High", "Brush", "Paint Shadow"; the WXI skin calls them "Background 0", "Edit Background 0", "Foreground 100", "Background 100")
 
 No configuration needed — it follows whatever theme/skin is active.
 

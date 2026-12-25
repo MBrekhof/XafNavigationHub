@@ -17,7 +17,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-XafNavigationHub is a **Navigation Hub / Launchpad** — a DevExpress XAF application that replaces sidebar navigation with a card-based dashboard. Built on .NET 10 with DevExpress v26.1.4, EF Core 10, SQL Server (LocalDB), with Blazor Server and WinForms frontends.
+XafNavigationHub is a **Navigation Hub / Launchpad** — a DevExpress XAF application that replaces sidebar navigation with a card-based dashboard. Built on .NET 10 with DevExpress v26.2.3, EF Core 10, SQL Server (LocalDB), with Blazor Server and WinForms frontends.
 
 ## Solution Structure
 
@@ -47,9 +47,9 @@ dotnet run --project XafNavigationHub/XafNavigationHub.Win
 - **Hub hosting**: `DashboardView` with `ControlDetailItem` pointing to platform-specific control
 - **Blazor hub**: Razor component using `CascadingParameter` → `BlazorControlViewItem` → `Application.MainWindow` to get controller
 - **WinForms hub**: `XtraUserControl` with GDI+ owner-draw, initialized via `NavigationHubWinController`
-- **Icon resolution**: `ImageLoader.Instance.GetLargeImageInfo()` → `ImageInfo.ImageBytes` → base64 data URI (Blazor) or `SvgImage.Render()` with `SvgPaletteHelper` (WinForms)
-- **WinForms skin colors**: Use `CommonSkins.GetSkin().SvgPalettes[Skin.DefaultSkinPaletteName]` with named colors ("Paint", "Paint High", "Brush", "Paint Shadow"). Do NOT use `DXSkinColors.FillColors` for background/text — it only has semantic highlight colors (Primary, Success, Warning, Danger, Question).
-- **Blazor dark theme**: CSS variables `--dxds-color-*` (DX Design System) with `--bs-*` (Bootstrap) fallbacks
+- **Icon resolution**: `<XafImage ImageName=...>` (Blazor); `WinImageLoader.Instance.GetIcon(name, LookAndFeel).SvgImage.Render()` with `SvgPaletteHelper` (WinForms). Since 26.2 `ImageLoader.GetImageInfo` returns no image bytes on WinForms
+- **WinForms skin colors**: Use `CommonSkins.GetSkin().SvgPalettes[Skin.DefaultSkinPaletteName]` with named colors ("Paint", "Paint High", "Brush", "Paint Shadow"). WXI, the default skin, names them differently ("Background 0", "Edit Background 0", "Foreground 100", "Background 100"). Do NOT use `DXSkinColors.FillColors` for background/text — it only has semantic highlight colors (Primary, Success, Warning, Danger, Question).
+- **Blazor dark theme**: CSS variables `--dxds-color-bg`, `-border`, `-content`, `-content-subtle` (DX Design System, renamed in 26.2) with `--bs-*` (Bootstrap) fallbacks
 - **Permission filtering**: `ShowNavigationItemAction.Items` filtered by `item.Enabled && item.Active`. External URL buttons bypass permission check.
 - **Security**: `ApplicationUser` extends `PermissionPolicyUser`. Cookie auth on Blazor.
 - **Model config**: Hub layout in `Model.DesignedDiffs.xafml` under `NavigationHub` node. Platform-specific overrides in `Model.xafml` per frontend.
