@@ -8,15 +8,16 @@ Generated from the board (source of truth) — do not hand-edit; run export_mark
 
 Replace Model-Editor-only hub configuration with CRUD business objects (categories / buttons / pins) so the hub layout can be edited at runtime instead of in `Model.DesignedDiffs.xafml`.
 
-#### BUILD-001: Decouple RoleChooser before merge to main
+#### BUILD-001: Decouple RoleChooser from the sibling checkout
 
-Prerequisite for merging `rolechooser` → `main`. Remaining blocker:
+`rolechooser` was merged into `main` on 2026-12-25 (merge commit 9d271da, Martin's request), so this no longer blocks a merge.
 
-1. `XafNavigationHub.Module.csproj` references `..\..\..\XafRoleChooser\src\RoleChooser\RoleChooser.csproj` — an out-of-repo relative path, so fresh clones / CI / other machines without the sibling repo can't build the solution.
+What remains: `XafNavigationHub.Module.csproj` references `..\..\..\XafRoleChooser\src\RoleChooser\RoleChooser.csproj`, a path outside the repo. The Hub only builds with XafRoleChooser cloned next to it, and both must be on the same XAF major/minor. The README has the clone steps; a clean clone of both built without errors on 2026-12-25 (DevExpress 26.2.3).
 
-~~2. The app depends on RoleChooser's `IActiveRoleFilter.SessionRolesApplied`, which existed only in a local, unpushed commit (7dbec09).~~ Resolved: XafRoleChooser master (incl. 7dbec09 and the 26.1.4/net10 upgrade 9e61a03) is pushed to origin.
-
-Since 2026-08-26 both repos are on net10.0 / DevExpress 26.1.4 / EF Core 10.0.11 (UPG-001), so the project reference builds again — but it still couples the Hub to whatever XAF major/minor the sibling checkout happens to be on. Decouple by one of: package RoleChooser as a NuGet (local/private feed) referenced by version (cleanest, unblocks CI); git submodule the XafRoleChooser repo into this one; or vendor the source. Do this once RC-001 is confirmed and a merge is actually wanted. Fix HUB-001 first if the merged branch is expected to work on Blazor with RoleChooser.
+Options:
+- Package RoleChooser as a NuGet (local or private feed), referenced by version. Cleanest, and it makes CI possible.
+- Git submodule of XafRoleChooser in this repo.
+- Vendor the source.
 
 ## Review
 
@@ -61,7 +62,7 @@ Decided by Martin, 2026-12-25: the hub cards move to the new 26.2 icons on both 
 
 Plan review (Gemini): docs/reviews/2026-12-25-DX-262. Check: build, smoke test both frontends in light and dark.
 
-**Outcome:** Hub on DevExpress 26.2.3 / EF Core 10.0.16, commit f732884 (branch rolechooser, pushed). Needs XafRoleChooser 31a1f1d. Hub cards use the new 26.2 icons on both frontends; Fluent CSS variable names updated; WinForms hub now follows dark WXI palettes. Checked at runtime: Blazor in 4 themes, WinForms in 3 skins, Admin through the role chooser. Two reviews in docs/reviews/2026-12-25-DX-262. Not checked: ticking two roles by mouse on WinForms (RC-001 / RoleChooser RC-007), scripted input does not toggle the checkboxes.
+**Outcome:** Hub on DevExpress 26.2.3 / EF Core 10.0.16: f732884, plus 0a582d3 for the Fluent icons on WinForms; both on main (merge 9d271da). Needs XafRoleChooser 31a1f1d. Correction: after f732884 only Blazor showed the new Fluent icons; WinForms still had the Desktop Classic set, its 26.2 default. 0a582d3 adds WindowsFormsSettings.SetFluentIconStyle(), so cards, ribbon, sidebar and tabs now match. Also: Fluent CSS variable names updated, WinForms hub follows dark WXI palettes. Checked at runtime: Blazor in 4 themes, WinForms in 3 skins, Admin through the role chooser; Martin did the two-role check by hand. Two reviews in docs/reviews/2026-12-25-DX-262; 0a582d3 came after them.
 
 #### UPG-001: Upgrade to .NET 10, DevExpress 26.1.4, EF Core 10
 
