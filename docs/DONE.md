@@ -4,6 +4,14 @@ Completed cards, newest first. Generated from the board.
 
 ## 2026-07-05
 
+#### Fix WinForms duplicate-tab crash on RoleChooser role selection
+
+Root cause: `RoleChooserWindowController.ChooseRolesAction_Execute` re-executed the startup navigation item to refresh the hub; on WinForms TabbedMDI that opened a second "Main" DashboardView tab, and the duplicate document crashed DocumentManager layout restore on re-logon ("An item with the same key has already been added ... Text: Main").
+
+Fix is platform-aware: WinForms raises the new `IActiveRoleFilter.SessionRolesApplied` event instead of re-navigating, and `NavigationHubWinController` refreshes the hub in place via `RefreshData()`. Blazor unchanged.
+
+Commits: XafRoleChooser 7dbec09 (master) — pushed to origin 2026-07-05. XafNavigationHub 6a59f93 (rolechooser) — still local. Verified over 4 logout/login cycles — no crash, one hub tab per login, cards re-filter in place.
+
 #### Rename project XafNavigatonHub → XafNavigationHub (typo fix)
 
 Typo fix XafNavigatonHub → XafNavigationHub across solution, projects, namespaces, XafNavigationHubEFCoreDbContext, assemblies, .xafml model, config, docs, GitHub repo (old URL redirects), filesystem folders, and the Claude memory dir key. (XafNavigationHub commit fd565a8.)
@@ -32,10 +40,3 @@ Navigation Hub card dashboard delivered on both Blazor Server and WinForms. Incl
 
 (Completed before 2026-07-05; migrated to the board this session, so it groups under today's date in DONE.md.)
 
-#### Fix WinForms duplicate-tab crash on RoleChooser role selection
-
-Root cause: `RoleChooserWindowController.ChooseRolesAction_Execute` re-executed the startup navigation item to refresh the hub; on WinForms TabbedMDI that opened a second "Main" DashboardView tab, and the duplicate document crashed DocumentManager layout restore on re-logon ("An item with the same key has already been added ... Text: Main").
-
-Fix is platform-aware: WinForms raises the new `IActiveRoleFilter.SessionRolesApplied` event instead of re-navigating, and `NavigationHubWinController` refreshes the hub in place via `RefreshData()`. Blazor unchanged.
-
-Commits (local only, not pushed): XafRoleChooser 7dbec09 (master), XafNavigationHub 6a59f93 (rolechooser). Verified over 4 logout/login cycles — no crash, one hub tab per login, cards re-filter in place.

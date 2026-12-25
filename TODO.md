@@ -49,6 +49,20 @@ This is RoleChooser's RC-008 b) ("verify hub cards refresh after role switch") �
 
 **Outcome:** Fixed in two repos: XafRoleChooser c7b1932 (master) — SessionRolesApplied is now raised on every platform, before the kept non-WinForms startup re-execute; XafNavigationHub e7db2a1 (rolechooser) — NavigationHubComponent resolves IActiveRoleFilter from the circuit ServiceProvider, subscribes in OnInitialized → RefreshData + StateHasChanged, unsubscribes in Dispose. Verified with Playwright on Blazor: Admin login, select only HR, OK → Sales & CRM and Roles cards disappear in place, hub matches the sidebar, 0 console errors. WinForms path unchanged (still fires the same event; not re-run — RC-007's AmbiguousMatchException blocks the Admin WinForms path regardless, card 1190).
 
+#### DX-262: Upgrade to DevExpress 26.2.3, hub cards on the new icon library
+
+DevExpress 26.1.x -> 26.2.3; EF Core 10.0.16, Roslyn 5.6.0, Microsoft.Data.SqlClient 6.1.8, Microsoft.Extensions.Configuration 10.0.16. Stay on .NET 10. The uncommitted 26.1.6 bump is absorbed. RoleChooser moves first (its card DX-262).
+
+Decided by Martin, 2026-12-25: the hub cards move to the new 26.2 icons on both frontends (no UseLegacyIconMapping).
+
+- WinForms: under CompatibilityMode.Latest `ImageLoader.GetLargeImageInfo` returns an ImageInfo without image data, so the cards lose their icons. Resolve them through WinImageLoader.
+- Blazor: the cards keep the old icons while the sidebar gets the new ones.
+- Blazor: the Fluent `--dxds-color-*` names used in NavigationHubComponent.razor are gone in 26.2.3 (`--dxds-color-bg`, `-border`, `-content`, `-content-subtle` replace them).
+
+Plan review (Gemini): docs/reviews/2026-12-25-DX-262. Check: build, smoke test both frontends in light and dark.
+
+**Outcome:** Hub on DevExpress 26.2.3 / EF Core 10.0.16, commit f732884 (branch rolechooser, pushed). Needs XafRoleChooser 31a1f1d. Hub cards use the new 26.2 icons on both frontends; Fluent CSS variable names updated; WinForms hub now follows dark WXI palettes. Checked at runtime: Blazor in 4 themes, WinForms in 3 skins, Admin through the role chooser. Two reviews in docs/reviews/2026-12-25-DX-262. Not checked: ticking two roles by mouse on WinForms (RC-001 / RoleChooser RC-007), scripted input does not toggle the checkboxes.
+
 #### UPG-001: Upgrade to .NET 10, DevExpress 26.1.4, EF Core 10
 
 Bring the Hub in line with XafRoleChooser (9e61a03) and WLNCentral: net8.0 -> net10.0 (Win: net10.0-windows), DevExpress.* 25.2.5 -> 26.1.4, Microsoft.EntityFrameworkCore.* 8.0.18 -> 10.0.11, Microsoft.CodeAnalysis.* 4.10.0 -> 5.0.0, Microsoft.Data.SqlClient 6.1.6, Microsoft.Extensions.Configuration 10.x.
@@ -58,4 +72,10 @@ Known 26.1 changes from the RoleChooser upgrade: WinApplication.UseOldTemplates 
 Motivation: the `rolechooser` branch project-references RoleChooser, which is already net10.0 / 26.1.4 — the Hub cannot build until it follows. .NET 8 EOL 2026-11-10.
 
 **Outcome:** Commits 5411b15 (csproj TFM/package bumps, UseOldTemplates removal, PasswordCryptographer toggles), 8fcead1 (XAF0035: SecuritySystem.CurrentUserId → Application.Security.UserId), 8fa2ac5 (docs) on branch `rolechooser`. Build: 0 errors, 0 warnings in Hub code. Verified at runtime against the existing LocalDB: Blazor (Playwright — Admin login with pre-upgrade hash, hub renders, role chooser popup, 0 console errors) and WinForms (HrManager login, hub renders with icons; Admin login logs on but the hub tab shows RoleChooser's RC-007 AmbiguousMatchException — RoleChooser card 1190 / Hub RC-001 annotated, not a Hub change). Also found HUB-001 (Blazor hub cards do not re-filter after role selection; pre-existing). DB needed no schema update.
+
+## Backlog
+
+#### HUB-002: WinForms hub scroll bar stays light on dark skins
+
+Seen on 2026-12-25 in Office 2019 Black and WXI Darkness: the hub's scroll bar strip is white. `NavigationHubControl._scrollPanel` is a plain `Panel` with `AutoScroll`, so it draws the native Windows scroll bar. Likely fix (not tried): use DevExpress `XtraScrollableControl` in its place. Cosmetic, and it was there before the 26.2.3 upgrade.
 
