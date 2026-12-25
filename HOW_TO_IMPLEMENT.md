@@ -1,6 +1,6 @@
 # How to Implement the Navigation Hub in Your XAF App
 
-Step-by-step guide for adding the NavigationHub to an existing DevExpress XAF application. This guide assumes you have a working XAF app with EF Core and the Security module.
+Step-by-step guide for adding the NavigationHub to an existing DevExpress XAF application. This guide assumes you have a working XAF app on DevExpress 26.2 or later with EF Core and the Security module.
 
 ## Overview
 
@@ -107,7 +107,7 @@ public DbSet<UserHubPreference> UserHubPreferences { get; set; }
 Copy `Controllers/NavigationHubController.cs` into your shared module. This is the core controller that:
 
 - Reads hub categories/buttons from the Application Model
-- Resolves icon images to URLs (base64 data URIs for SVG/PNG)
+- Passes each button's `ImageName` to the UI, which draws the icon
 - Filters buttons by the current user's navigation permissions
 - Handles navigation when a button is clicked
 - Manages pinned favorites (read/write `UserHubPreference`)
@@ -266,7 +266,7 @@ You can also use the Visual Studio Model Editor: navigate to the **NavigationHub
 |---|---|---|
 | `Id` | Yes | Unique identifier |
 | `Caption` | Yes | Display label on the card |
-| `ImageName` | No | XAF image name (e.g., `BO_Employee`, `Action_Export`). Resolved via `ImageLoader` |
+| `ImageName` | No | XAF image name (e.g., `BO_Employee`, `Action_Export`). Drawn with `XafImage` (Blazor) and `WinImageLoader` (WinForms), so it follows the theme's icon set. Your own images must be SVG; Blazor draws them in one color |
 | `NavigationItemId` | Yes* | The XAF navigation item to open. See "Finding NavigationItemId" below |
 | `Color` | No | Hex accent color for the card's left border (e.g., `#4CAF50`). Defaults to `#1976D2` |
 | `SortOrder` | No | Order within the category (lower = first) |
@@ -282,8 +282,10 @@ The controller accepts either format:
 
 To find the correct value:
 1. Open the **Model Editor** in Visual Studio
-2. Navigate to **NavigationItems → Items → Default → Items**
+2. Navigate to **NavigationItems → Items → [Group] → Items**
 3. The `Id` of each item is the `ViewId` you need (e.g., `Employee_ListView`)
+
+**Note on navigation groups:** If your entities use `[NavigationItem("GroupName")]` (e.g., `[NavigationItem("HR")]`), the items appear under that group instead of `Default`. This affects navigation permission paths — use `Application/NavigationItems/Items/HR/Items/Employee_ListView` instead of `Application/NavigationItems/Items/Default/Items/Employee_ListView`.
 
 ### Role-Based Visibility
 
@@ -295,7 +297,58 @@ External URL buttons (`ExternalUrl` set) bypass permission checks and are always
 
 Both platforms automatically adapt to the active theme:
 
-- **Blazor**: CSS uses `var(--dxds-color-*)` (DX Design System) with `var(--bs-*)` (Bootstrap) fallbacks
-- **WinForms**: Reads skin colors from `CommonSkins.GetSkin().SvgPalettes[Skin.DefaultSkinPaletteName]` using named palette colors ("Paint", "Paint High", "Brush", "Paint Shadow")
+- **Blazor**: CSS uses `var(--dxds-color-bg)`, `-border`, `-content` and `-content-subtle` (DX Design System, 26.2 names) with `var(--bs-*)` (Bootstrap) fallbacks for the classic themes
+- **WinForms**: Reads skin colors from `CommonSkins.GetSkin().SvgPalettes[Skin.DefaultSkinPaletteName]` using named palette colors ("Paint", "Paint High", "Brush", "Paint Shadow"; the WXI skin calls them "Background 0", "Edit Background 0", "Foreground 100", "Background 100")
 
 No configuration needed — it follows whatever theme/skin is active.
+
+## Optional: RoleChooser Integration
+
+The [XafRoleChooser](https://github.com/MBrekhof/XafRoleChooser) module lets users selectively activate their assigned roles at runtime. When combined with NavigationHub, switching roles dynamically shows/hides hub cards based on the active roles' permissions — no logout or restart required.
+
+### Why It Works
+
+The NavigationHub reads from `ShowNavigationItemAction.Items`, which XAF filters by current permissions. RoleChooser overrides the `Roles` getter on the user class to return only active roles. When a user switches roles, RoleChooser calls `ReloadPermissions()` + `RecreateNavigationItems()` and navigates to the startup view, so the hub reloads with the updated card set automatically.
+
+### Integration Steps
+
+**1. Add a project reference** to the RoleChooser module from your shared Module project.
+
+**2. Change your `ApplicationUser` base class:**
+
+```csharp
+using RoleChooser.Security;
+
+public class ApplicationUser : RoleChooserUserBase, ISecurityUserWithLoginInfo, ISecurityUserLockout
+```
+
+This has **no schema impact** — `RoleChooserUserBase` adds no new properties, it only overrides the `Roles` getter with filtering logic.
+
+**3. Register in both frontends:**
+
+```csharp
+// Blazor Startup.cs — in ConfigureServices()
+services.AddRoleChooser();
+
+// In builder.Modules chain
+.Add<RoleChooser.RoleChooserModule>()
+```
+
+```csharp
+// WinForms Startup.cs — in BuildApplication()
+builder.Services.AddRoleChooser();
+
+// In builder.Modules chain
+.Add<RoleChooser.RoleChooserModule>()
+```
+
+**4. Ensure `PermissionsReloadMode.NoCache`** is set (required by RoleChooser):
+
+```csharp
+options.Events.OnSecurityStrategyCreated += securityStrategy =>
+{
+    ((SecurityStrategy)securityStrategy).PermissionsReloadMode = PermissionsReloadMode.NoCache;
+};
+```
+
+**5. Give users multiple roles** so role switching is meaningful. The "Active Roles" button appears automatically in the toolbar.
