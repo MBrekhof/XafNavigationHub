@@ -266,7 +266,7 @@ You can also use the Visual Studio Model Editor: navigate to the **NavigationHub
 |---|---|---|
 | `Id` | Yes | Unique identifier |
 | `Caption` | Yes | Display label on the card |
-| `ImageName` | No | XAF image name (e.g., `BO_Employee`, `Action_Export`). Drawn with `XafImage` (Blazor) and `WinImageLoader` (WinForms), so it follows the theme's icon set. Your own images must be SVG; Blazor draws them in one color |
+| `ImageName` | No | XAF image name (e.g., `BO_Employee`, `Action_Export`). Drawn with `XafImage` (Blazor) and `WinImageLoader` (WinForms), so it follows the app's icon set. WinForms uses the older Desktop Classic icons unless `Program.cs` calls `WindowsFormsSettings.SetFluentIconStyle()`. Your own images must be SVG; Blazor draws them in one color |
 | `NavigationItemId` | Yes* | The XAF navigation item to open. See "Finding NavigationItemId" below |
 | `Color` | No | Hex accent color for the card's left border (e.g., `#4CAF50`). Defaults to `#1976D2` |
 | `SortOrder` | No | Order within the category (lower = first) |

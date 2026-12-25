@@ -19,3 +19,6 @@ manual runs.
 
 - Finding 1's fix (image cache removed) and the documentation lines. Rerun after the fix: WXI light, WXI switched to
   Darkness while running, and Office 2019 Black on WinForms; icons drawn, 0 exceptions in the log.
+- `WindowsFormsSettings.SetFluentIconStyle()` in the Win `Program.cs`. Until then WinForms showed the Desktop Classic
+  icons, the 26.2 default there, although the design in round 2 said both apps take the new ones. Neither round caught
+  it. Visible in the hub cards, ribbon, sidebar and tabs. Checked in the same three skins.

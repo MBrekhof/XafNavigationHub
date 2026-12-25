@@ -12,7 +12,8 @@ Open work lives on the ContextBoard (project 11); `TODO.md` / `docs/DONE.md` are
 
 - Packages: `DevExpress.*` 26.2.3, `Microsoft.EntityFrameworkCore.*` and `Microsoft.Extensions.Configuration*` 10.0.16,
   `Microsoft.CodeAnalysis.*` 5.6.0, `Microsoft.Data.SqlClient` 6.1.8. The 26.1.6 step was never committed on its own.
-- **Icons:** the hub uses the new 26.2 icons. In 26.2 `ImageLoader.GetImageInfo` returns no image bytes on WinForms, so
+- **Icons:** both frontends use the new Fluent icons. On WinForms that needs `WindowsFormsSettings.SetFluentIconStyle()` in
+  `Program.cs` (the 26.2 default there is still Desktop Classic). In 26.2 `ImageLoader.GetImageInfo` returns no image bytes on WinForms, so
   the old code drew cards without icons. Blazor now uses `XafImage`, WinForms uses `WinImageLoader.Instance.GetIcon`.
   `HubButtonData.ImageUrl` is gone.
 - **Blazor colours:** the Fluent CSS variables were renamed in 26.2 (`--dxds-color-bg`, `-border`, `-content`,

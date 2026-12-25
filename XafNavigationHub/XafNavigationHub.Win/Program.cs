@@ -52,6 +52,8 @@ namespace XafNavigationHub.Win
             DevExpress.ExpressApp.Win.EasyTest.EasyTestRemotingRegistration.Register();
 #endif
             WindowsFormsSettings.LoadApplicationSettings();
+            // WinForms defaults to the Desktop Classic icons; use the same Fluent set as Blazor.
+            WindowsFormsSettings.SetFluentIconStyle();
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             DevExpress.Utils.ToolTipController.DefaultController.ToolTipType = DevExpress.Utils.ToolTipType.SuperTip;
