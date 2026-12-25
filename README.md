@@ -1,8 +1,8 @@
 # XafNavigationHub
 
-![Architecture Overview](docs/architecture.png)
-
 A **Navigation Hub / Launchpad** for DevExpress XAF that replaces sidebar navigation with a card-based dashboard. Users land on a styled home screen with categorized button tiles that open different functional areas. Supports both Blazor Server and WinForms frontends.
+
+![The hub in Blazor: cards grouped by category, with a pinned favorite on top](docs/hub-blazor.png)
 
 ## Features
 
@@ -54,6 +54,8 @@ A **Navigation Hub / Launchpad** for DevExpress XAF that replaces sidebar naviga
 
 ## How It Works
 
+![Architecture Overview](docs/architecture.png)
+
 The hub is registered as a `DashboardView` with a `ControlDetailItem` pointing to a platform-specific control:
 
 - **Blazor**: `NavigationHubComponent.razor` — self-contained Razor component with HTML5 drag & drop
@@ -74,3 +76,7 @@ Uses SQL Server LocalDB. XAF creates and updates the database automatically on f
 ## Configuration
 
 See [HOW_TO_IMPLEMENT.md](HOW_TO_IMPLEMENT.md) for details on adding buttons, categories, and customizing the hub.
+
+## License
+
+MIT License, see [LICENSE](LICENSE). DevExpress components are not included and need their own license.

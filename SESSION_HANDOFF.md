@@ -26,9 +26,8 @@ Open work lives on the ContextBoard (project 11); `TODO.md` / `docs/DONE.md` are
 
 ## Next Steps
 
-- **By hand, WinForms (closes RoleChooser RC-007 and Hub RC-001):** run `XafNavigationHub.Win`, log in as Admin, untick
-  Administrators, tick HR and Sales, OK. Expect HR and Sales cards only. Scripted mouse and keyboard input reaches the
-  chooser but does not toggle its checkboxes.
+- **RC-007 / RC-001 checked by hand on 2026-12-25:** ticking HR and Sales in the WinForms chooser works. (Scripted mouse and
+  keyboard input reaches the chooser but does not toggle its checkboxes.)
 - **BUILD-001** - decouple RoleChooser (NuGet / submodule / vendor) before merging to `main`.
 - **NAV-001** - Phase 2 runtime admin UI for hub config.
 - **HUB-002** - the hub's scroll bar stays light on dark WinForms skins (cosmetic).
